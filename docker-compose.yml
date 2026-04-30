@@ -1,0 +1,64 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ecoclean-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-ecoclean}
+      POSTGRES_USER: ${DB_USERNAME:-ecoclean}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-ecoclean123}
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ecoclean-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-ecoclean}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./junk-management-be
+      dockerfile: Dockerfile
+    container_name: ecoclean-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-ecoclean}
+      DB_USERNAME: ${DB_USERNAME:-ecoclean}
+      DB_PASSWORD: ${DB_PASSWORD:-ecoclean123}
+      DB_NAME: ${DB_NAME:-ecoclean}
+      JWT_SECRET: ${JWT_SECRET:-bG9jYWxkZXZzZWNyZXRjaGFuZ2VpbnByb2R1Y3Rpb24=}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      SENDER_EMAIL: ${SENDER_EMAIL:-}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ecoclean-net
+
+  frontend:
+    build:
+      context: "./EcoCLean Hosted-2026/EcoCLean Hosted/junk-management-fe"
+      dockerfile: Dockerfile
+    container_name: ecoclean-frontend
+    environment:
+      VITE_HOSTED_URL: http://localhost:8080/
+      VITE_BASE_URL: http://localhost:8080/
+    ports:
+      - "5173:5173"
+    networks:
+      - ecoclean-net
+
+volumes:
+  postgres_data:
+
+networks:
+  ecoclean-net:
+    driver: bridge

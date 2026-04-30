@@ -1,0 +1,28 @@
+version: "3.8"
+
+services:
+  springboot:
+    image: ecoclean:latest
+    container_name: ecoclean-app
+    environment:
+      SERVER_PORT: 8080
+      SPRING_DATASOURCE_URL: "${SPRING_DATASOURCE_URL}"
+      SPRING_DATASOURCE_USERNAME: "${DB_USERNAME}"
+      SPRING_DATASOURCE_PASSWORD: "${DB_PASSWORD}"
+      DB_NAME: "${DB_NAME}"
+      AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID}"
+      AWS_REGION : "${AWS_REGION}"
+      AWS_SECRET_ACCESS_KEY : "${AWS_SECRET_ACCESS_KEY}"
+      SENDER_EMAIL : "${SENDER_EMAIL}"
+      JWT_SECRET: "${JWT_SECRET}"
+
+    ports:
+      - "8080:8080"
+    networks:
+      - backend
+
+networks:
+  backend:
+    driver: bridge
+
+

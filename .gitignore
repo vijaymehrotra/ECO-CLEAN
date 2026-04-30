@@ -1,0 +1,9 @@
+# Environment
+.env
+
+# Archives
+*.zip
+
+# OS
+.DS_Store
+Thumbs.db
